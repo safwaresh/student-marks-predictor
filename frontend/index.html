@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Marks Predictor</title>
+    <style>
+      :root {
+        --bg-top: #f3e8ff;
+        --bg-mid: #ede9fe;
+        --bg-bottom: #e0e7ff;
+        --surface: #ffffff;
+        --surface-alt: #faf5ff;
+        --border: #e9d5ff;
+        --text: #1e1b4b;
+        --muted: #6b7280;
+        --primary: #7c3aed;
+        --primary-dark: #6d28d9;
+        --primary-deep: #5b21b6;
+        --primary-soft: #f5f3ff;
+        --shadow: 0 18px 40px rgba(91, 33, 182, 0.14);
+        --danger: #b91c1c;
+        --danger-bg: #fee2e2;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background:
+          radial-gradient(
+            circle at 12% 15%,
+            rgba(167, 139, 250, 0.35) 0%,
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 88% 85%,
+            rgba(139, 92, 246, 0.28) 0%,
+            transparent 45%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            var(--bg-mid) 50%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Top navigation bar */
+      .navbar {
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        padding: 0.95rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--text);
+      }
+
+      .brand-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28);
+      }
+
+      .status-pill {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        background: var(--primary-soft);
+        border: 1px solid var(--border);
+        padding: 0.32rem 0.85rem;
+        border-radius: 999px;
+      }
+
+      /* Main centered layout */
+      .container {
+        width: 100%;
+        max-width: 960px;
+        margin: auto;
+        padding: 2.5rem 1.25rem;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #2e1065;
+        margin-bottom: 0.45rem;
+      }
+
+      .page-header p {
+        color: #4c1d95;
+        opacity: 0.82;
+        font-size: 0.98rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 1.5rem;
+        align-items: stretch;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid rgba(221, 214, 254, 0.9);
+        border-radius: 18px;
+        padding: 1.85rem;
+        box-shadow: var(--shadow);
+      }
+
+      .card-title {
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: #2e1065;
+        margin-bottom: 0.25rem;
+      }
+
+      .card-subtitle {
+        font-size: 0.86rem;
+        color: var(--muted);
+        margin-bottom: 1.4rem;
+      }
+
+      /* Form styling */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      label {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #3b0764;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.7rem 0.85rem;
+        border: 1.5px solid #ddd6fe;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        color: var(--text);
+        background: #fdfcff;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+
+      input:focus {
+        outline: none;
+        background: #fff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3.5px rgba(124, 58, 237, 0.18);
+      }
+
+      .hint {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      /* Decent styled buttons */
+      .actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.6rem;
+      }
+
+      button {
+        padding: 0.8rem 1.3rem;
+        border-radius: 11px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        letter-spacing: 0.01em;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.18s ease,
+          background 0.18s ease,
+          opacity 0.15s ease;
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        flex: 1;
+        color: #ffffff;
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        box-shadow: 0 8px 20px rgba(109, 40, 217, 0.3);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+        box-shadow: 0 10px 24px rgba(91, 33, 182, 0.38);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: var(--surface-alt);
+        color: var(--primary-deep);
+        border: 1.5px solid #ddd6fe;
+      }
+
+      .btn-secondary:hover {
+        background: #ede9fe;
+        border-color: #c4b5fd;
+      }
+
+      /* Result panel */
+      .result-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
+      }
+
+      .placeholder-state {
+        color: var(--muted);
+        padding: 1.5rem 0.5rem;
+      }
+
+      .placeholder-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+        color: var(--primary-dark);
+        display: grid;
+        place-items: center;
+        margin: 0 auto 1rem;
+        font-size: 1.55rem;
+        border: 1px solid #ddd6fe;
+      }
+
+      .placeholder-state h3 {
+        font-size: 1.02rem;
+        color: #2e1065;
+        margin-bottom: 0.35rem;
+      }
+
+      .placeholder-state p {
+        font-size: 0.87rem;
+        line-height: 1.5;
+      }
+
+      .result-state {
+        display: none;
+      }
+
+      .score-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--primary-dark);
+        margin-bottom: 0.45rem;
+      }
+
+      .score-value {
+        font-size: 3.2rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #2e1065;
+        line-height: 1;
+      }
+
+      .score-value span {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .grade-badge {
+        display: inline-block;
+        margin-top: 0.95rem;
+        padding: 0.35rem 0.95rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 10px;
+        background: #ede9fe;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 1.35rem 0 0.95rem;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--primary);
+        border-radius: 999px;
+        transition: width 0.5s ease;
+      }
+
+      .feedback {
+        font-size: 0.88rem;
+        color: #4b5563;
+        line-height: 1.5;
+      }
+
+      #errorBox {
+        display: none;
+        margin-top: 1rem;
+        padding: 0.72rem 0.9rem;
+        border-radius: 10px;
+        background: var(--danger-bg);
+        color: var(--danger);
+        font-size: 0.86rem;
+        text-align: left;
+      }
+
+      footer {
+        text-align: center;
+        padding: 1.25rem;
+        font-size: 0.82rem;
+        color: #4c1d95;
+        opacity: 0.75;
+      }
+
+      @media (max-width: 760px) {
+        .grid,
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .navbar {
+          padding: 0.85rem 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-badge">SM</div>
+        <span>Student Marks Predictor</span>
+      </div>
+      <div class="status-pill">Linear Regression Model</div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <h1>Academic Performance Estimator</h1>
+        <p>
+          Enter student study details below to predict expected final exam
+          marks.
+        </p>
+      </div>
+
+      <div class="grid">
+        <!-- Left Card: Input Form -->
+        <section class="card">
+          <h2 class="card-title">Student Details</h2>
+          <p class="card-subtitle">
+            All four inputs are required to generate a prediction.
+          </p>
+
+          <form id="predictForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="hours">Hours Studied / Day</label>
+                <input
+                  type="number"
+                  id="hours"
+                  step="0.5"
+                  min="0"
+                  max="16"
+                  required
+                  placeholder="e.g. 6"
+                />
+                <span class="hint">Range: 0 – 16 hours</span>
+              </div>
+
+              <div class="field">
+                <label for="attendance">Attendance (%)</label>
+                <input
+                  type="number"
+                  id="attendance"
+                  min="0"
+                  max="100"
+                  required
+                  placeholder="e.g. 85"
+                />
+                <span class="hint">Range: 0 – 100%</span>
+              </div>
+
+              <div class="field">
+                <label for="previous">Previous Score (%)</label>
+                <input
+                  type="number"
+                  id="previous"
+                  min="0"
+                  max="100"
+                  required
+                  placeholder="e.g. 72"
+                />
+                <span class="hint">Last exam percentage</span>
+              </div>
+
+              <div class="field">
+                <label for="sleep">Sleep Hours / Night</label>
+                <input
+                  type="number"
+                  id="sleep"
+                  step="0.5"
+                  min="0"
+                  max="14"
+                  required
+                  placeholder="e.g. 7"
+                />
+                <span class="hint">Range: 0 – 14 hours</span>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn-primary" id="submitBtn">
+                Predict Marks
+              </button>
+              <button type="button" class="btn-secondary" id="resetBtn">
+                Reset
+              </button>
+            </div>
+
+            <div id="errorBox"></div>
+          </form>
+        </section>
+
+        <!-- Right Card: Prediction Result -->
+        <section class="card result-card">
+          <div id="placeholderState" class="placeholder-state">
+            <div class="placeholder-icon">📊</div>
+            <h3>Ready to Predict</h3>
+            <p>
+              Fill in the form on the left and click
+              <strong>Predict Marks</strong> to view the estimated final score
+              and grade.
+            </p>
+          </div>
+
+          <div id="resultState" class="result-state">
+            <div class="score-label">Predicted Final Marks</div>
+            <div class="score-value">
+              <span id="scoreNumber">0</span><span> / 100</span>
+            </div>
+            <div id="gradeBadge" class="grade-badge">Grade</div>
+
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+
+            <p id="feedbackText" class="feedback"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      Final Year Project &bull; Built with Flask, Scikit-learn, HTML, CSS &amp;
+      JavaScript
+    </footer>
+
+    <script>
+      const form = document.getElementById("predictForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const errorBox = document.getElementById("errorBox");
+      const placeholderState = document.getElementById("placeholderState");
+      const resultState = document.getElementById("resultState");
+      const scoreNumber = document.getElementById("scoreNumber");
+      const gradeBadge = document.getElementById("gradeBadge");
+      const progressFill = document.getElementById("progressFill");
+      const feedbackText = document.getElementById("feedbackText");
+
+      function getPerformanceMeta(score) {
+        if (score >= 85) {
+          return {
+            grade: "Grade A • Distinction",
+            bg: "#dcfce7",
+            color: "#15803d",
+            bar: "#16a34a",
+            text: "Strong consistency in study habits and attendance. Keep up the momentum.",
+          };
+        } else if (score >= 70) {
+          return {
+            grade: "Grade B • First Class",
+            bg: "#ede9fe",
+            color: "#6d28d9",
+            bar: "#7c3aed",
+            text: "Good overall performance. A small boost in study hours can push this higher.",
+          };
+        } else if (score >= 50) {
+          return {
+            grade: "Grade C • Satisfactory",
+            bg: "#fef3c7",
+            color: "#b45309",
+            bar: "#d97706",
+            text: "Average trajectory. Improving daily study time and attendance will help.",
+          };
+        } else {
+          return {
+            grade: "Needs Improvement",
+            bg: "#fee2e2",
+            color: "#b91c1c",
+            bar: "#dc2626",
+            text: "At risk of low marks. Focus on regular revision, attendance, and proper rest.",
+          };
+        }
+      }
+      // Handle form submission when the user clicks "Predict Marks"
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault(); // Stop the browser from reloading the page
+        errorBox.style.display = "none";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Predicting...";
+
+        // Collect all 4 input values into a JSON payload
+        const payload = {
+          hours_studied: Number(document.getElementById("hours").value),
+          attendance: Number(document.getElementById("attendance").value),
+          previous_score: Number(document.getElementById("previous").value),
+          sleep_hours: Number(document.getElementById("sleep").value),
+        };
+
+        try {
+          // Send POST request with the inputs to the Flask backend API
+          const res = await fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Prediction failed.");
+
+          // Update the right-hand result card with the predicted score and grade
+          const score = Number(data.predicted_marks);
+          const meta = getPerformanceMeta(score);
+
+          placeholderState.style.display = "none";
+          resultState.style.display = "block";
+
+          scoreNumber.textContent = score.toFixed(1);
+          gradeBadge.textContent = meta.grade;
+          gradeBadge.style.background = meta.bg;
+          gradeBadge.style.color = meta.color;
+          progressFill.style.background = meta.bar;
+          progressFill.style.width = `${score}%`;
+          feedbackText.textContent = meta.text;
+        } catch (err) {
+          // Show an error if the Flask server is stopped or unreachable
+          errorBox.textContent = `Connection error: ${err.message} Make sure the Flask server (py app.py) is running.`;
+          errorBox.style.display = "block";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Predict Marks";
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        form.reset();
+        errorBox.style.display = "none";
+        resultState.style.display = "none";
+        placeholderState.style.display = "block";
+        progressFill.style.width = "0%";
+      });
+    </script>
+  </body>
+</html>
